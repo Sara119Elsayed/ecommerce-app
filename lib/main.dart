@@ -3,6 +3,9 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 
 import 'core/constants/api_constants.dart';
 import 'features/auth/presentation/screens/login_screen.dart';
+import 'features/profile/business/cubit/profile_cubit.dart';
+import 'features/profile/data/repository/profile_repository.dart';
+import 'features/profile/data/web_service/profile_service.dart';
 import 'features/shop/business/cubit/shop_cubit.dart';
 import 'features/shop/data/repositories/shop_repository.dart';
 import 'features/shop/data/webservices/dummy_json_webservice.dart';
@@ -21,10 +24,20 @@ class EcommerceApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return BlocProvider(
-      create: (_) => ShopCubit(repository)..loadInitial(),
+    return MultiBlocProvider(
+      providers: [
+        BlocProvider(create: (_) => ShopCubit(repository)..loadInitial()),
+        BlocProvider(
+          create: (_) => ProfileCubit(
+            DummyJsonProfileRepository(
+              ProfileService(accessToken: ApiConstance.accessToken),
+            ),
+          ),
+        ),
+      ],
       child: MaterialApp(
         title: 'Everyday Shop',
+        debugShowCheckedModeBanner: false,
         theme: ThemeData(
           colorScheme: ColorScheme.fromSeed(
             seedColor: const Color(0xFF315C4B),
