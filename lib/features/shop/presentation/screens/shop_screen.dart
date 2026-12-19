@@ -8,27 +8,23 @@ import '../../data/models/product.dart';
 import '../../../profile/business/cubit/profile_cubit.dart';
 import '../../../profile/presentation/screens/profile_screen.dart';
 import '../widgets/product_card.dart';
+import '../widgets/product_category_selector.dart';
 import '../widgets/product_form_dialog.dart';
+import '../widgets/product_promotion_carousel.dart';
 import 'product_details_screen.dart';
 
 class ShopScreen extends StatefulWidget {
-  const ShopScreen({super.key, this.userId = 5});
+  const ShopScreen({super.key, this.userId = 5, this.onSignOut});
 
   final int userId;
+  final VoidCallback? onSignOut;
 
   @override
   State<ShopScreen> createState() => _ShopScreenState();
 }
 
 class _ShopScreenState extends State<ShopScreen> {
-  final _searchController = TextEditingController();
   int _tabIndex = 0;
-
-  @override
-  void dispose() {
-    _searchController.dispose();
-    super.dispose();
-  }
 
   Future<void> _createProduct() async {
     final draft = await showDialog<ProductDraft>(
@@ -36,8 +32,7 @@ class _ShopScreenState extends State<ShopScreen> {
       builder: (context) => const ProductFormDialog(),
     );
     if (draft == null || !mounted) return;
-    final product = await context.read<ShopCubit>().addProduct(draft.toJson());
-    if (product != null && mounted) _searchController.clear();
+    await context.read<ShopCubit>().addProduct(draft.toJson());
   }
 
   Future<void> _openProduct(Product product) async {
@@ -74,6 +69,9 @@ class _ShopScreenState extends State<ShopScreen> {
                   : showingProfile
                   ? 'Your profile'
                   : 'Everyday Shop',
+              style: showingCart || showingProfile
+                  ? null
+                  : const TextStyle(fontFamily: 'serif'),
             ),
             actions: [
               if (showingCart)
@@ -96,20 +94,18 @@ class _ShopScreenState extends State<ShopScreen> {
                     ),
                   ],
                 ),
-              if (!showingCart)
+              if (showingProfile)
                 IconButton(
-                  tooltip: showingProfile
-                      ? 'Refresh profile'
-                      : 'Refresh products',
-                  onPressed: () {
-                    if (showingProfile) {
-                      context.read<ProfileCubit>().loadProfile(widget.userId);
-                    } else {
-                      context.read<ShopCubit>().loadProducts();
-                    }
-                  },
+                  tooltip: 'Refresh profile',
+                  onPressed: () =>
+                      context.read<ProfileCubit>().loadProfile(widget.userId),
                   icon: const Icon(Icons.refresh),
                 ),
+              IconButton(
+                tooltip: 'Sign out',
+                onPressed: widget.onSignOut,
+                icon: const Icon(Icons.logout),
+              ),
             ],
           ),
           body: IndexedStack(
@@ -162,114 +158,14 @@ class _ShopScreenState extends State<ShopScreen> {
   Widget _buildProductsTab(BuildContext context, ShopState state) {
     return Column(
       children: [
-        Padding(
-          padding: const EdgeInsets.fromLTRB(16, 8, 16, 4),
-          child: Row(
-            children: [
-              Expanded(
-                child: TextField(
-                  controller: _searchController,
-                  textInputAction: TextInputAction.search,
-                  onSubmitted: (value) =>
-                      context.read<ShopCubit>().updateSearch(value),
-                  decoration: InputDecoration(
-                    hintText: 'Search products',
-                    prefixIcon: const Icon(Icons.search),
-                    suffixIcon: IconButton(
-                      tooltip: 'Clear search',
-                      onPressed: () {
-                        _searchController.clear();
-                        context.read<ShopCubit>().updateSearch('');
-                      },
-                      icon: const Icon(Icons.close),
-                    ),
-                    filled: true,
-                    border: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(14),
-                      borderSide: BorderSide.none,
-                    ),
-                  ),
-                ),
-              ),
-              const SizedBox(width: 8),
-              IconButton.filledTonal(
-                tooltip: 'Search',
-                onPressed: () => context.read<ShopCubit>().updateSearch(
-                  _searchController.text,
-                ),
-                icon: const Icon(Icons.arrow_forward),
-              ),
-            ],
-          ),
+        ProductPromotionCarousel(
+          products: state.products,
+          onProductTap: (product) => _openProduct(product),
         ),
-        Padding(
-          padding: const EdgeInsets.fromLTRB(16, 4, 16, 8),
-          child: Row(
-            children: [
-              Expanded(
-                child: DropdownButtonFormField<String?>(
-                  value: state.category,
-                  isExpanded: true,
-                  decoration: const InputDecoration(
-                    labelText: 'Category',
-                    contentPadding: EdgeInsets.symmetric(
-                      horizontal: 12,
-                      vertical: 8,
-                    ),
-                  ),
-                  items: [
-                    const DropdownMenuItem<String?>(
-                      value: null,
-                      child: Text('All categories'),
-                    ),
-                    ...state.categories.map(
-                      (category) => DropdownMenuItem<String?>(
-                        value: category,
-                        child: Text(_pretty(category)),
-                      ),
-                    ),
-                  ],
-                  onChanged: state.categoriesLoading
-                      ? null
-                      : context.read<ShopCubit>().updateCategory,
-                ),
-              ),
-              const SizedBox(width: 10),
-              Expanded(
-                child: DropdownButtonFormField<String>(
-                  value: state.sort,
-                  decoration: const InputDecoration(
-                    labelText: 'Sort',
-                    contentPadding: EdgeInsets.symmetric(
-                      horizontal: 12,
-                      vertical: 8,
-                    ),
-                  ),
-                  items: const [
-                    DropdownMenuItem(
-                      value: 'recommended',
-                      child: Text('Recommended'),
-                    ),
-                    DropdownMenuItem(
-                      value: 'title-asc',
-                      child: Text('Title A-Z'),
-                    ),
-                    DropdownMenuItem(
-                      value: 'price-asc',
-                      child: Text('Price low'),
-                    ),
-                    DropdownMenuItem(
-                      value: 'price-desc',
-                      child: Text('Price high'),
-                    ),
-                  ],
-                  onChanged: (sort) {
-                    if (sort != null) context.read<ShopCubit>().updateSort(sort);
-                  },
-                ),
-              ),
-            ],
-          ),
+        ProductCategorySelector(
+          categories: state.categories,
+          selectedCategory: state.category,
+          onSelected: context.read<ShopCubit>().updateCategory,
         ),
         if (state.categoryError.isNotEmpty)
           Padding(
@@ -302,10 +198,9 @@ class _ShopScreenState extends State<ShopScreen> {
     if (state.products.isEmpty) {
       return _MessageState(
         icon: Icons.search_off,
-        message: 'No products found. Try another search or category.',
+        message: 'No products found in this category.',
         actionLabel: 'Clear filters',
         onAction: () {
-          _searchController.clear();
           context.read<ShopCubit>().updateSearch('');
           context.read<ShopCubit>().updateCategory(null);
         },
@@ -434,13 +329,6 @@ class _ShopScreenState extends State<ShopScreen> {
     );
   }
 
-  String _pretty(String value) => value
-      .split('-')
-      .map(
-        (word) =>
-            word.isEmpty ? word : '${word[0].toUpperCase()}${word.substring(1)}',
-      )
-      .join(' ');
 }
 
 class _MessageState extends StatelessWidget {
