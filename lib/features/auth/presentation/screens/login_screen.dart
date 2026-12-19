@@ -63,9 +63,17 @@ class _LoginScreenState extends State<LoginScreen> {
               ),
             );
           } else if (state is AuthSuccess) {
-            Navigator.of(context).pushReplacement(
+            final navigator = Navigator.of(context);
+            navigator.pushReplacement(
               MaterialPageRoute(
-                builder: (_) => ShopScreen(userId: state.auth.id ?? 5),
+                builder: (_) => ShopScreen(
+                  userId: state.auth.id ?? 5,
+                  onSignOut: () {
+                    navigator.pushReplacement(
+                      MaterialPageRoute(builder: (_) => const LoginScreen()),
+                    );
+                  },
+                ),
               ),
             );
           }

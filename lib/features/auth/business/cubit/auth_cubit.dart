@@ -11,10 +11,7 @@ class AuthCubit extends Cubit<AuthState> {
 
   final AuthRepository _repository;
 
-  Future<void> login({
-    required String email,
-    required String password,
-  }) async {
+  Future<void> login({required String email,required String password,}) async {
     emit(AuthLoading());
     try {
       final auth = await _repository.login(
