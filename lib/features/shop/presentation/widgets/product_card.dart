@@ -8,11 +8,15 @@ class ProductCard extends StatelessWidget {
     required this.product,
     required this.onTap,
     required this.onAdd,
+    this.isFavorite = false,
+    this.onFavorite,
   });
 
   final Product product;
   final VoidCallback onTap;
   final VoidCallback onAdd;
+  final bool isFavorite;
+  final VoidCallback? onFavorite;
 
   @override
   Widget build(BuildContext context) {
@@ -28,6 +32,25 @@ class ProductCard extends StatelessWidget {
                 fit: StackFit.expand,
                 children: [
                   ProductImage(url: product.thumbnail),
+                  Positioned(
+                    top: 4,
+                    right: 4,
+                    child: IconButton(
+                      onPressed: onFavorite,
+                      tooltip: isFavorite
+                          ? 'Remove from wishlist'
+                          : 'Add to wishlist',
+                      style: IconButton.styleFrom(
+                        backgroundColor: Theme.of(context).colorScheme.surface,
+                      ),
+                      icon: Icon(
+                        isFavorite ? Icons.favorite : Icons.favorite_border,
+                        color: isFavorite
+                            ? Theme.of(context).colorScheme.error
+                            : null,
+                      ),
+                    ),
+                  ),
                   Positioned(
                     top: 8,
                     left: 8,
