@@ -5,10 +5,12 @@ class AuthSubmitButton extends StatelessWidget {
     super.key,
     required this.loading,
     required this.onPressed,
+    required this.label,
   });
 
   final bool loading;
   final VoidCallback? onPressed;
+  final String label;
 
   @override
   Widget build(BuildContext context) {
@@ -33,15 +35,15 @@ class AuthSubmitButton extends StatelessWidget {
                   color: Colors.white,
                 ),
               )
-            : const Row(
+            : Row(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
                   Text(
-                    'Sign in',
-                    style: TextStyle(fontWeight: FontWeight.w700),
+                    label,
+                    style: const TextStyle(fontWeight: FontWeight.w700),
                   ),
-                  SizedBox(width: 8),
-                  Icon(Icons.arrow_forward_rounded, size: 18),
+                  const SizedBox(width: 8),
+                  const Icon(Icons.arrow_forward_rounded, size: 18),
                 ],
               ),
       ),

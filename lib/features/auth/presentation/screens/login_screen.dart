@@ -218,6 +218,7 @@ class _LoginScreenState extends State<LoginScreen> {
             ),
             const SizedBox(height: 24),
             AuthSubmitButton(
+              label: 'Sign in',
               loading: loading,
               onPressed: loading ? null : _login,
             ),
