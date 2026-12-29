@@ -27,5 +27,14 @@ REST API – Backend communication.
 DummyJSON – Mock e-commerce API.
 
 
+## 📸 UI Screens
+
+![](assets/images/ui/login-auth.png)
+![](assets/images/ui/home.png)
+![](assets/images/ui/productdetails.png)
+![](assets/images/ui/wishlistuser.png)
+![](assets/images/ui/cart.png)
+![](assets/images/ui/profile.png)
+
 
 
