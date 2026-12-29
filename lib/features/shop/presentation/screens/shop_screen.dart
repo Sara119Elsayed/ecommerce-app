@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:provider/provider.dart';
 
 import '../../business/cubit/shop_cubit.dart';
 import '../../business/cubit/shop_state.dart';
@@ -7,9 +8,10 @@ import '../../data/models/cart.dart';
 import '../../data/models/product.dart';
 import '../../../profile/business/cubit/profile_cubit.dart';
 import '../../../profile/presentation/screens/profile_screen.dart';
+import '../../../wishlist/business/wishlist_controller.dart';
+import '../../../wishlist/presentation/screens/wishlist_screen.dart';
 import '../widgets/product_card.dart';
 import '../widgets/product_category_selector.dart';
-import '../widgets/product_form_dialog.dart';
 import '../widgets/product_promotion_carousel.dart';
 import 'product_details_screen.dart';
 
@@ -25,15 +27,6 @@ class ShopScreen extends StatefulWidget {
 
 class _ShopScreenState extends State<ShopScreen> {
   int _tabIndex = 0;
-
-  Future<void> _createProduct() async {
-    final draft = await showDialog<ProductDraft>(
-      context: context,
-      builder: (context) => const ProductFormDialog(),
-    );
-    if (draft == null || !mounted) return;
-    await context.read<ShopCubit>().addProduct(draft.toJson());
-  }
 
   Future<void> _openProduct(Product product) async {
     await Navigator.of(context).push<bool>(
@@ -61,6 +54,7 @@ class _ShopScreenState extends State<ShopScreen> {
       builder: (context, state) {
         final showingCart = _tabIndex == 1;
         final showingProfile = _tabIndex == 2;
+        final showingWishlist = _tabIndex == 3;
         return Scaffold(
           appBar: AppBar(
             title: Text(
@@ -68,8 +62,10 @@ class _ShopScreenState extends State<ShopScreen> {
                   ? 'Your cart'
                   : showingProfile
                   ? 'Your profile'
+                  : showingWishlist
+                  ? 'Wishlist'
                   : 'Everyday Shop',
-              style: showingCart || showingProfile
+              style: showingCart || showingProfile || showingWishlist
                   ? null
                   : const TextStyle(fontFamily: 'serif'),
             ),
@@ -114,15 +110,13 @@ class _ShopScreenState extends State<ShopScreen> {
               _buildProductsTab(context, state),
               _buildCartTab(context, state),
               ProfileScreen(userId: widget.userId),
+              WishlistScreen(
+                onOpenProduct: _openProduct,
+                onAddToCart: (product) =>
+                    context.read<ShopCubit>().addToCart(product),
+              ),
             ],
           ),
-          floatingActionButton: showingCart || showingProfile
-              ? null
-              : FloatingActionButton.extended(
-                  onPressed: _createProduct,
-                  icon: const Icon(Icons.add),
-                  label: const Text('Add product'),
-                ),
           bottomNavigationBar: NavigationBar(
             selectedIndex: _tabIndex,
             onDestinationSelected: (index) {
@@ -147,6 +141,11 @@ class _ShopScreenState extends State<ShopScreen> {
                 icon: Icon(Icons.person_outline),
                 selectedIcon: Icon(Icons.person),
                 label: 'Profile',
+              ),
+              NavigationDestination(
+                icon: Icon(Icons.favorite_border),
+                selectedIcon: Icon(Icons.favorite),
+                label: 'Wishlist',
               ),
             ],
           ),
@@ -206,25 +205,31 @@ class _ShopScreenState extends State<ShopScreen> {
         },
       );
     }
-    return RefreshIndicator(
-      onRefresh: context.read<ShopCubit>().loadProducts,
-      child: GridView.builder(
-        padding: const EdgeInsets.fromLTRB(16, 4, 16, 96),
-        gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-          crossAxisCount: 2,
-          crossAxisSpacing: 12,
-          mainAxisSpacing: 12,
-          childAspectRatio: 0.63,
+    return Consumer<WishlistController>(
+      builder: (context, wishlist, _) => RefreshIndicator(
+        onRefresh: context.read<ShopCubit>().loadProducts,
+        child: GridView.builder(
+          padding: const EdgeInsets.fromLTRB(16, 4, 16, 96),
+          gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+            crossAxisCount: 2,
+            crossAxisSpacing: 12,
+            mainAxisSpacing: 12,
+            childAspectRatio: 0.63,
+          ),
+          itemCount: state.products.length,
+          itemBuilder: (context, index) {
+            final product = state.products[index];
+            return ProductCard(
+              product: product,
+              isFavorite: wishlist.isFavorite(product.id),
+              onFavorite: () {
+                wishlist.toggleWishlist(product);
+              },
+              onTap: () => _openProduct(product),
+              onAdd: () => context.read<ShopCubit>().addToCart(product),
+            );
+          },
         ),
-        itemCount: state.products.length,
-        itemBuilder: (context, index) {
-          final product = state.products[index];
-          return ProductCard(
-            product: product,
-            onTap: () => _openProduct(product),
-            onAdd: () => context.read<ShopCubit>().addToCart(product),
-          );
-        },
       ),
     );
   }

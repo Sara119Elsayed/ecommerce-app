@@ -169,27 +169,6 @@ class ShopCubit extends Cubit<ShopState> {
     }
   }
 
-  Future<Product?> addProduct(Map<String, dynamic> data) async {
-    try {
-      final product = await _repository.addProduct(data);
-      if (isClosed) return null;
-      emit(
-        state.copyWith(
-          products: [product, ...state.products],
-          search: '',
-          clearCategory: true,
-          message: 'Product created',
-        ),
-      );
-      return product;
-    } catch (error) {
-      if (!isClosed) {
-        emit(state.copyWith(message: 'Could not create product: $error'));
-      }
-      return null;
-    }
-  }
-
   Future<void> loadProduct(int id) async {
     emit(
       state.copyWith(
@@ -217,48 +196,6 @@ class ShopCubit extends Cubit<ShopState> {
           ),
         );
       }
-    }
-  }
-
-  Future<void> updateProduct(int id, Map<String, dynamic> data) async {
-    try {
-      final product = await _repository.updateProduct(id, data);
-      if (!isClosed) {
-        emit(
-          state.copyWith(
-            selectedProduct: product,
-            products: [
-              for (final item in state.products)
-                if (item.id == product.id) product else item,
-            ],
-            message: 'Product updated',
-          ),
-        );
-      }
-    } catch (error) {
-      if (!isClosed) {
-        emit(state.copyWith(message: 'Could not update product: $error'));
-      }
-    }
-  }
-
-  Future<bool> deleteProduct(int id) async {
-    try {
-      await _repository.deleteProduct(id);
-      if (isClosed) return false;
-      emit(
-        state.copyWith(
-          products: state.products.where((product) => product.id != id).toList(),
-          clearSelectedProduct: true,
-          message: 'Product deleted',
-        ),
-      );
-      return true;
-    } catch (error) {
-      if (!isClosed) {
-        emit(state.copyWith(message: 'Could not delete product: $error'));
-      }
-      return false;
     }
   }
 

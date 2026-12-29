@@ -11,9 +11,6 @@ abstract interface class ShopRepository {
   });
   Future<List<String>> getCategories();
   Future<Product> getProduct(int id);
-  Future<Product> addProduct(Map<String, dynamic> product);
-  Future<Product> updateProduct(int id, Map<String, dynamic> updates);
-  Future<void> deleteProduct(int id);
   Future<List<Cart>> getCarts();
   Future<List<Cart>> getCartsByUser(int userId);
   Future<Cart> addCart({required int userId, required List<CartItem> products});
@@ -77,23 +74,6 @@ class DummyJsonShopRepository implements ShopRepository {
   @override
   Future<Product> getProduct(int id) async =>
       Product.fromJson(_asObject(await _webService.getProduct(id)));
-
-  @override
-  Future<Product> addProduct(Map<String, dynamic> product) async =>
-      Product.fromJson(_asObject(await _webService.addProduct(product)));
-
-  @override
-  Future<Product> updateProduct(
-    int id,
-    Map<String, dynamic> updates,
-  ) async => Product.fromJson(
-    _asObject(await _webService.updateProduct(id, updates)),
-  );
-
-  @override
-  Future<void> deleteProduct(int id) async {
-    await _webService.deleteProduct(id);
-  }
 
   @override
   Future<List<Cart>> getCarts() async {
