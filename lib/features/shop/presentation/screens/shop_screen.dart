@@ -53,8 +53,8 @@ class _ShopScreenState extends State<ShopScreen> {
       },
       builder: (context, state) {
         final showingCart = _tabIndex == 1;
-        final showingProfile = _tabIndex == 2;
-        final showingWishlist = _tabIndex == 3;
+       final showingWishlist = _tabIndex == 2;
+        final showingProfile = _tabIndex == 3;
         return Scaffold(
           appBar: AppBar(
             title: Text(
@@ -109,12 +109,13 @@ class _ShopScreenState extends State<ShopScreen> {
             children: [
               _buildProductsTab(context, state),
               _buildCartTab(context, state),
-              ProfileScreen(userId: widget.userId),
-              WishlistScreen(
+               WishlistScreen(
                 onOpenProduct: _openProduct,
                 onAddToCart: (product) =>
                     context.read<ShopCubit>().addToCart(product),
               ),
+              ProfileScreen(userId: widget.userId),
+             
             ],
           ),
           bottomNavigationBar: NavigationBar(
@@ -122,7 +123,7 @@ class _ShopScreenState extends State<ShopScreen> {
             onDestinationSelected: (index) {
               setState(() => _tabIndex = index);
               if (index == 1) context.read<ShopCubit>().loadCarts();
-              if (index == 2) {
+              if (index == 3) {
                 context.read<ProfileCubit>().loadProfile(widget.userId);
               }
             },
@@ -130,23 +131,24 @@ class _ShopScreenState extends State<ShopScreen> {
               NavigationDestination(
                 icon: Icon(Icons.storefront_outlined),
                 selectedIcon: Icon(Icons.storefront),
-                label: 'Shop',
+                label: 'Home',
               ),
               NavigationDestination(
                 icon: Icon(Icons.shopping_bag_outlined),
                 selectedIcon: Icon(Icons.shopping_bag),
                 label: 'Cart',
               ),
+               NavigationDestination(
+                icon: Icon(Icons.favorite_border),
+                selectedIcon: Icon(Icons.favorite),
+                label: 'Wishlist',
+              ),
               NavigationDestination(
                 icon: Icon(Icons.person_outline),
                 selectedIcon: Icon(Icons.person),
                 label: 'Profile',
               ),
-              NavigationDestination(
-                icon: Icon(Icons.favorite_border),
-                selectedIcon: Icon(Icons.favorite),
-                label: 'Wishlist',
-              ),
+             
             ],
           ),
         );
