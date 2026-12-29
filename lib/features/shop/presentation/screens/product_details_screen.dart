@@ -1,11 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:provider/provider.dart';
 
 import '../../business/cubit/shop_cubit.dart';
 import '../../business/cubit/shop_state.dart';
 import '../../data/models/product.dart';
+import '../../../wishlist/business/wishlist_controller.dart';
 import '../widgets/product_card.dart';
-import '../widgets/product_form_dialog.dart';
 
 class ProductDetailsScreen extends StatefulWidget {
   const ProductDetailsScreen({super.key, required this.product});
@@ -23,39 +24,6 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen> {
     context.read<ShopCubit>().loadProduct(widget.product.id);
   }
 
-  Future<void> _edit(Product product) async {
-    final draft = await showDialog<ProductDraft>(
-      context: context,
-      builder: (context) => ProductFormDialog(product: product),
-    );
-    if (draft != null && mounted) {
-      await context.read<ShopCubit>().updateProduct(product.id, draft.toJson());
-    }
-  }
-
-  Future<void> _delete(Product product) async {
-    final confirmed = await showDialog<bool>(
-      context: context,
-      builder: (context) => AlertDialog(
-        title: const Text('Delete product?'),
-        content: Text('Remove "${product.title}" from the catalog?'),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(context, false),
-            child: const Text('Cancel'),
-          ),
-          FilledButton(
-            onPressed: () => Navigator.pop(context, true),
-            child: const Text('Delete'),
-          ),
-        ],
-      ),
-    );
-    if (confirmed != true || !mounted) return;
-    final deleted = await context.read<ShopCubit>().deleteProduct(product.id);
-    if (deleted && mounted) Navigator.of(context).pop(true);
-  }
-
   @override
   Widget build(BuildContext context) {
     return BlocBuilder<ShopCubit, ShopState>(
@@ -66,14 +34,24 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen> {
             title: const Text('Product details'),
             actions: [
               if (product != null)
-                PopupMenuButton<String>(
-                  onSelected: (action) => action == 'edit'
-                      ? _edit(product)
-                      : _delete(product),
-                  itemBuilder: (context) => const [
-                    PopupMenuItem(value: 'edit', child: Text('Edit')),
-                    PopupMenuItem(value: 'delete', child: Text('Delete')),
-                  ],
+                Consumer<WishlistController>(
+                  builder: (context, wishlist, _) {
+                    final favorite = wishlist.isFavorite(product.id);
+                    return IconButton(
+                      tooltip: favorite
+                          ? 'Remove from wishlist'
+                          : 'Add to wishlist',
+                      onPressed: () {
+                        wishlist.toggleWishlist(product);
+                      },
+                      icon: Icon(
+                        favorite ? Icons.favorite : Icons.favorite_border,
+                        color: favorite
+                            ? Theme.of(context).colorScheme.error
+                            : null,
+                      ),
+                    );
+                  },
                 ),
             ],
           ),
