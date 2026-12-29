@@ -19,6 +19,17 @@ class Product {
   final String thumbnail;
   final int stock;
 
+  Map<String, dynamic> toJson() => {
+    'id': id,
+    'title': title,
+    'description': description,
+    'category': category,
+    'price': price,
+    'rating': rating,
+    'thumbnail': thumbnail,
+    'stock': stock,
+  };
+
   factory Product.fromJson(Map<String, dynamic> json) {
     return Product(
       id: _asInt(json['id']),
